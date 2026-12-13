@@ -9,6 +9,7 @@ export default function Navbar() {
       <div className="nav-links">
         <Link to="/">Incidents</Link>
         <Link to="/new">New incident</Link>
+        <Link to="/dashboard">Dashboard</Link>
         <span className="who">{user.name} ({user.role})</span>
         <button onClick={logout}>Log out</button>
       </div>

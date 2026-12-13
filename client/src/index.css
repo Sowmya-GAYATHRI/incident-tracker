@@ -19,3 +19,6 @@ button:disabled { opacity: .6; cursor: not-allowed; }
 .sev-critical { background: #fecaca; } .sev-high { background: #fed7aa; } .sev-medium { background: #fef08a; } .sev-low { background: #bbf7d0; }
 .pager { display: flex; gap: 1rem; align-items: center; margin-top: 1rem; }
 .stack { display: flex; flex-direction: column; gap: .5rem; max-width: 500px; }
+.cards { display: flex; gap: 1rem; flex-wrap: wrap; }
+.card { background: #fff; padding: 1rem 1.5rem; border-radius: 8px; min-width: 120px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.1); text-transform: capitalize; }
+.card .count { font-size: 2rem; font-weight: bold; }
