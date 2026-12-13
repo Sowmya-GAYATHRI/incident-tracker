@@ -1,27 +1,27 @@
 import { Routes, Route } from 'react-router-dom';
-import { useAuth } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
+import Navbar from './components/Navbar';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import IncidentList from './pages/IncidentList';
+import CreateIncident from './pages/CreateIncident';
+import IncidentDetail from './pages/IncidentDetail';
 
-function Home() {
-  const { user, logout } = useAuth();
-  return (
-    <div className="container">
-      <h1>Welcome, {user.name}</h1>
-      <p>Role: {user.role}</p>
-      <p>The incident list comes next.</p>
-      <button onClick={logout}>Log out</button>
-    </div>
-  );
-}
+const Layout = ({ children }) => (
+  <ProtectedRoute>
+    <Navbar />
+    {children}
+  </ProtectedRoute>
+);
 
 export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
-      <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
+      <Route path="/" element={<Layout><IncidentList /></Layout>} />
+      <Route path="/new" element={<Layout><CreateIncident /></Layout>} />
+      <Route path="/incidents/:id" element={<Layout><IncidentDetail /></Layout>} />
     </Routes>
   );
 }

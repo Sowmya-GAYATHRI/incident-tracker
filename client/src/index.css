@@ -6,3 +6,16 @@ input, select, textarea { padding: .5rem; border: 1px solid #cbd2d9; border-radi
 button { padding: .55rem 1rem; border: 0; border-radius: 4px; background: #2563eb; color: #fff; cursor: pointer; font: inherit; }
 button:disabled { opacity: .6; cursor: not-allowed; }
 .error { background: #fee2e2; color: #991b1b; padding: .5rem .75rem; border-radius: 4px; }
+.navbar { display: flex; justify-content: space-between; align-items: center; background: #1f2933; color: #fff; padding: .75rem 1.5rem; }
+.navbar a { color: #fff; text-decoration: none; margin-right: 1rem; }
+.navbar .brand { font-weight: bold; }
+.nav-links { display: flex; align-items: center; gap: .5rem; }
+.who { margin: 0 .75rem; opacity: .8; }
+.filters { display: flex; gap: .5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.incident-list { list-style: none; padding: 0; }
+.incident-list li { display: flex; gap: .75rem; align-items: center; background: #fff; padding: .75rem 1rem; margin-bottom: .5rem; border-radius: 6px; }
+.incident-list a { flex: 1; color: #1f2933; font-weight: 600; text-decoration: none; }
+.badge { background: #e4e7eb; padding: .15rem .5rem; border-radius: 999px; font-size: .8rem; }
+.sev-critical { background: #fecaca; } .sev-high { background: #fed7aa; } .sev-medium { background: #fef08a; } .sev-low { background: #bbf7d0; }
+.pager { display: flex; gap: 1rem; align-items: center; margin-top: 1rem; }
+.stack { display: flex; flex-direction: column; gap: .5rem; max-width: 500px; }
