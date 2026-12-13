@@ -28,7 +28,10 @@ exports.getIncidents = async (req, res, next) => {
     const filter = {};
     if (status) filter.status = status;
     if (severity) filter.severity = severity;
-    if (search) filter.title = { $regex: search, $options: 'i' };
+        if (search) {
+      const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      filter.title = { $regex: escapedSearch, $options: 'i' };
+    }
 
     const pageNum = Math.max(parseInt(page) || 1, 1);
     const limitNum = Math.min(Math.max(parseInt(limit) || 10, 1), 50);

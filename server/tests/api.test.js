@@ -91,6 +91,37 @@ describe('Incidents', () => {
     expect(res.body.total).toBe(1);
   });
 
+  it('treats special characters in search literally', async () => {
+    const a = await request(app)
+      .post('/api/incidents')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ title: 'Server a.b down', description: 'Test', severity: 'low' });
+    const b = await request(app)
+      .post('/api/incidents')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ title: 'Server axb down', description: 'Test', severity: 'low' });
+
+    // Unescaped, "a.b" would also match "axb" and total would be 2
+    const res = await request(app)
+      .get('/api/incidents?search=a.b')
+      .set('Authorization', `Bearer ${token}`);
+    expect(res.status).toBe(200);
+    expect(res.body.total).toBe(1);
+    expect(res.body.items[0].title).toBe('Server a.b down');
+
+    // Clean up so later tests are unaffected
+    await Incident.findByIdAndDelete(a.body._id);
+    await Incident.findByIdAndDelete(b.body._id);
+  });
+
+  it('does not crash on an unbalanced regex character in search', async () => {
+    // Unescaped, "*" is an invalid regex and causes a 500
+    const res = await request(app)
+      .get('/api/incidents?search=*')
+      .set('Authorization', `Bearer ${token}`);
+    expect(res.status).toBe(200);
+  });
+
   it('changes status and records history', async () => {
     const res = await request(app)
       .patch(`/api/incidents/${id}/status`)
