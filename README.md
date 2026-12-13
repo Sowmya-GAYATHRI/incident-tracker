@@ -84,4 +84,91 @@ Create `server/.env` (see `server/.env.example`):
 
 ```
 PORT=5000
-MONGO_URI=mongodb+srv://<user>:<password>@
+MONGO_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/incident-tracker?retryWrites=true&w=majority
+MONGO_URI_TEST=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/incident-tracker-test?retryWrites=true&w=majority
+JWT_SECRET=replace_with_a_long_random_string
+```
+
+`MONGO_URI_TEST` must point to a **different database** from `MONGO_URI`, because the tests delete all data in it.
+
+## Running the Application
+
+Open two terminals.
+
+```bash
+# Terminal 1: API on http://localhost:5000
+cd server
+npm run dev
+
+# Terminal 2: React app on http://localhost:5173
+cd client
+npm run dev
+```
+
+Open http://localhost:5173, register an account and start creating incidents.
+
+> Note: after changing `.env`, stop the server with Ctrl+C and start it again. Nodemon does not reload `.env`.
+
+## Testing
+
+```bash
+cd server
+npm test
+```
+
+15 automated tests cover registration, duplicate email, validation errors, login, wrong password, unauthenticated access, creating incidents, filters, status history, invalid status, comments, stats, invalid IDs and the admin-only delete check. They run against the separate test database.
+
+I also tested every endpoint manually with curl, including failure cases (missing token, invalid severity, invalid ID, forbidden delete).
+
+## Screenshots
+
+| Login | Incident list |
+|---|---|
+| ![Login](docs/screenshots/login.png) | ![Incident list](docs/screenshots/list.png) |
+
+| Incident detail | Dashboard |
+|---|---|
+| ![Incident detail](docs/screenshots/detail.png) | ![Dashboard](docs/screenshots/dashboard.png) |
+
+![Validation error](docs/screenshots/validation.png)
+
+## AI Development Experience (Code0)
+
+I used the Code0 VS Code extension as an assistant during development. I treated its output as a draft: I read it, ran it, and only kept what I could explain.
+
+### Code0 activities
+
+**1. Reviewing the incident controller**
+- **What I asked:** (write what you really asked)
+- **How Code0 helped:** (what it flagged)
+- **What I verified myself:** (how you checked it, for example with curl or tests)
+- **Outcome:** (what you changed, kept or rejected)
+
+**2. Understanding the auth middleware**
+- **What I asked:**
+- **How Code0 helped:**
+- **What I verified myself:**
+- **Outcome:**
+
+**3. Adding an extra test**
+- **What I asked:**
+- **How Code0 helped:**
+- **What I verified myself:** (ran `npm test` and checked it passed)
+- **Outcome:**
+
+## Bugs Found and Fixed
+
+- **`secretOrPrivateKey must have a value` on register:** `JWT_SECRET` was missing from `.env`. Traced it from the `injected env (1)` log line and added the variable.
+- **`bad auth` persisted after changing the database password:** a stale Node process still held the old credentials on port 5000. Found it with `lsof -i :5000`, killed it and restarted.
+- **`app.listen is not a function`:** `app.js` was empty after splitting app and server, so `require('./app')` returned an empty object.
+- **Tests failed with `ENOTFOUND`:** a placeholder `MONGO_URI_TEST` line was overriding the real one, because dotenv uses the last duplicate. Removed the duplicate.
+
+## Known Limitations
+
+- Users cannot be promoted to admin from the UI; the role is set directly in the database.
+- Assignee is supported by the API but cannot be chosen in the UI yet.
+- No refresh tokens; the JWT expires after 7 days.
+- No frontend tests, only backend tests.
+- The search input is not regex-escaped, so special characters may behave unexpectedly.
+- `npm audit` reports moderate warnings in dev-only dependencies.
+- Not deployed; runs locally.
